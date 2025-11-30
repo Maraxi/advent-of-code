@@ -1,8 +1,10 @@
+.direnv/
 .idea/
 __pycache__/
-venv/
 .venv/
+venv/
 .zig-cache/
+zig-out/
 
-cookie
+cookie*
 *.input
