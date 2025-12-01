@@ -45,10 +45,8 @@ fn solution(comptime file_extension: []const u8) !Result {
     var position: i16 = 50;
 
     // Iterate over lines
-    var iterator = std.mem.splitScalar(u8, input, '\n');
+    var iterator = std.mem.splitScalar(u8, input[0 .. input.len - 1], '\n');
     while (iterator.next()) |line| {
-        if (line.len == 0) break;
-
         const sign: i2 = if (line[0] == 'L') -1 else 1;
         const number: u15 = try std.fmt.parseInt(u15, line[1..], 10);
         const turn: i16 = sign * @as(i16, number);
