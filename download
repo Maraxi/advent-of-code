@@ -8,10 +8,11 @@ cookie="${folder}/cookie"
 day=${1:-$(date +'%-d')}
 padded_day=$(echo "$day" | sed -e 's/^.$/0&/')
 year=${2:-$(date +'%Y')}
+(( year >= 2025 )) && input="/input"
 
-file="${folder}/${year}/${padded_day}.input"
+file="${folder}/${year}${input}/${padded_day}.input"
 
-mkdir -p "$folder/$year"
+mkdir -p "$folder/$year${input}"
 
 pgrep openconnect > /dev/null || export no_proxy='*'
 
