@@ -20,12 +20,7 @@ pub fn main() !void {
 
     const total_time = total_timer.read();
 
-    print(
-        \\Part 1: {d}
-        \\Part 2: {d}
-        \\Total time: {D}
-        \\
-    , .{ result.task1, result.task2, total_time });
+    print("day {s} | Part 1: {d:>20} | Part 2: {d:>20} | Total time: {D}\n", .{ day, result.task1, result.task2, total_time });
 }
 
 test "sample" {
