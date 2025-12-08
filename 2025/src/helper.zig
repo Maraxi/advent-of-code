@@ -41,3 +41,15 @@ pub fn read_file(allocator: Allocator, comptime file_name: []const u8) ![]const 
         return err;
     }
 }
+
+pub fn parseDecimal(comptime T: type, buffer: []const u8) !T {
+    var decimal: T = 0;
+    for (buffer) |digit| {
+        switch (digit) {
+            '0'...'9' => {},
+            else => return error.InvalidCharacter,
+        }
+        decimal = 10 * decimal + (digit - '0');
+    }
+    return decimal;
+}
