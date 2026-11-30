@@ -11,17 +11,27 @@ cookie="${folder}/cookie"
 day=${1:-$(date +'%-d')}
 padded_day=${1:-$(date +'%d')}
 year=${2:-$(date +'%Y')}
-((year >= 2025)) && input="/input"
 
-file="${folder}/${year}${input}/${padded_day}.input"
-
-mkdir -p "$folder/$year${input}"
+case $year in
+  2023 | 2024)
+    file="${folder}/${year}/${padded_day}.input"
+    ;;
+  2025)
+    file="${folder}/${year}/input/${padded_day}.input"
+    ;;
+  *)
+    file="${folder}/${year}/${padded_day}/input.txt"
+    ;;
+esac
+mkdir -p "$(dirname "$file")"
 
 curl "https://adventofcode.com/${year}/day/${day}/input" \
   --compressed \
-  -H "cookie: session=$(cat "$cookie")" \
+  -H "cookie: session=$(<"$cookie")" \
   -A "https://github.com/Maraxi/advent-of-code/blob/main/download" \
   -o "$file"
 
+echo
 head "$file"
+echo
 wc -l "$file"
