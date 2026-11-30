@@ -16,6 +16,7 @@
             go
             gopls
             golangci-lint
+            golangci-lint-langserver
           ];
           shellHook =
             let
@@ -27,6 +28,7 @@
               >> go version: ${pkgs.go.version}
               >> gopls version: ${pkgs.gopls.version}
               >> golangci-lint version: ${pkgs.golangci-lint.version}
+              >> golangci-lint-langserver version: ${pkgs.golangci-lint-langserver.version}
               ${reset}"'';
         };
       };
