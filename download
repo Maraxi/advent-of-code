@@ -3,19 +3,19 @@
 folder=$(git rev-parse --show-toplevel)
 cookie="${folder}/cookie"
 
-[[ -f $cookie ]] || { echo "cookie missing" ; exit 1 ; }
+[[ -f $cookie ]] || {
+  echo "cookie missing"
+  exit 1
+}
 
 day=${1:-$(date +'%-d')}
-padded_day=$(echo "$day" | sed -e 's/^.$/0&/')
+padded_day=${1:-$(date +'%d')}
 year=${2:-$(date +'%Y')}
-(( year >= 2025 )) && input="/input"
+((year >= 2025)) && input="/input"
 
 file="${folder}/${year}${input}/${padded_day}.input"
 
 mkdir -p "$folder/$year${input}"
-
-pgrep openconnect > /dev/null || export no_proxy='*'
-
 
 curl "https://adventofcode.com/${year}/day/${day}/input" \
   --compressed \
