@@ -10,16 +10,25 @@
       pkgs = import nixpkgs { inherit system; };
     in
     {
-      devShells.${system} =
-        let
-          red = ''\e[0;31m'';
-          reset = ''\e[0m'';
-        in
-        {
-          go = pkgs.mkShell {
-            packages = [ pkgs.go ];
-            shellHook = ''echo -e ">> ${red}go version: ${pkgs.go.version}${reset}"'';
-          };
+      devShells.${system} = {
+        go = pkgs.mkShell {
+          packages = with pkgs; [
+            go
+            gopls
+            golangci-lint
+          ];
+          shellHook =
+            let
+              red = ''\e[0;31m'';
+              reset = ''\e[0m'';
+            in
+            ''
+              echo -e "${red}\
+              >> go version: ${pkgs.go.version}
+              >> gopls version: ${pkgs.gopls.version}
+              >> golangci-lint version: ${pkgs.golangci-lint.version}
+              ${reset}"'';
         };
+      };
     };
 }
