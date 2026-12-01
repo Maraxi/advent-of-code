@@ -1,30 +1,17 @@
 package main
 
 import (
+	_ "embed"
+	"strings"
 	"testing"
 )
 
-var example = `57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76`
+//go:embed sample.txt
+var example string
+
+func init() {
+	example = strings.TrimRight(example, "\n")
+}
 
 func Test_part1(t *testing.T) {
 	tests := []struct {

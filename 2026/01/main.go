@@ -13,34 +13,30 @@ var input string
 
 func init() {
 	input = strings.TrimRight(input, "\n")
-	if len(input) == 0 {
-		panic("empty input.txt file")
-	}
 }
 
 func main() {
 	var part int
-	flag.IntVar(&part, "part", 1, "part 1 or 2. Pass any other int for both")
+	flag.IntVar(&part, "part", 0, "part 1 or 2. Pass any other int for both")
 	flag.Parse()
 
-	if part != 1 {
+	// fmt.Println(input)
+
+	if part != 2 {
 		result := part1(input)
 		fmt.Println("part 1 result: ", result)
 	}
-	part1(input)
+	if part != 1 {
+		result := part2(input)
+		fmt.Println("part 2 result: ", result)
+	}
 }
 
 func part1(input string) int {
-	// fmt.Println(input)
 	counts := make(map[string]int)
-
-	slice := strings.Split(input, "\n")
-
-	for _, word := range slice {
+	for word := range strings.SplitSeq(input, "\n") {
 		counts[word]++
 	}
-
-	// fmt.Printf("%v\n", counts)
 
 	bestCounts := [3]int{}
 	bestValues := [3]string{}
@@ -55,9 +51,7 @@ func part1(input string) int {
 				break
 			}
 		}
-		// fmt.Println(word, count)
 	}
-	// fmt.Println(bestCounts, bestValues)
 
 	product := 1
 	for _, value := range bestValues {
@@ -72,16 +66,11 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
-	// fmt.Println(input)
 	counts := make(map[string]int)
 
-	slice := strings.Split(input, "\n")
-
-	for _, word := range slice {
+	for word := range strings.SplitSeq(input, "\n") {
 		counts[word]++
 	}
-
-	// fmt.Printf("%v\n", counts)
 
 	bestCounts := [3]int{1000000, 1000000, 1000000}
 	bestValues := [3]string{}
@@ -96,9 +85,7 @@ func part2(input string) int {
 				break
 			}
 		}
-		// fmt.Println(word, count)
 	}
-	// fmt.Println(bestCounts, bestValues)
 
 	product := 1
 	for _, value := range bestValues {
