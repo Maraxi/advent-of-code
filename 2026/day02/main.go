@@ -2,8 +2,6 @@ package day02
 
 import (
 	_ "embed"
-	"flag"
-	"fmt"
 	"strings"
 )
 
@@ -14,21 +12,8 @@ func init() {
 	input = strings.TrimRight(input, "\n")
 }
 
-func main() {
-	var part int
-	flag.IntVar(&part, "part", 0, "part 1 or 2. Pass any other int for both")
-	flag.Parse()
-
-	// fmt.Println(input)
-
-	if part != 2 {
-		result := part1(input)
-		fmt.Println("part 1 result: ", result)
-	}
-	if part != 1 {
-		result := part2(input)
-		fmt.Println("part 2 result: ", result)
-	}
+func Solve() (int, int) {
+	return part1(input), part2(input)
 }
 
 func part1(input string) int {

@@ -19,7 +19,7 @@ func Test_part1(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := part1(shared(tt.input)); got != tt.want {
+			if got, _ := shared(tt.input); got != tt.want {
 				t.Errorf("part1() = %v, want %v", got, tt.want)
 			}
 		})
@@ -37,21 +37,15 @@ func Test_part2(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := part2(shared(tt.input)); got != tt.want {
+			if _, got := shared(tt.input); got != tt.want {
 				t.Errorf("part2() = %v, want %v", got, tt.want)
 			}
 		})
 	}
 }
 
-func BenchmarkPart1(b *testing.B) {
+func Benchmark01(b *testing.B) {
 	for b.Loop() {
-		part1(shared(input))
-	}
-}
-
-func BenchmarkPart2(b *testing.B) {
-	for b.Loop() {
-		part2(shared(input))
+		shared(input)
 	}
 }
