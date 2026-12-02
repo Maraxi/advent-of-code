@@ -5,16 +5,10 @@ import (
 	"flag"
 	"fmt"
 	"math"
-	"strconv"
-	"strings"
 )
 
 //go:embed input.txt
 var input string
-
-func init() {
-	input = strings.TrimRight(input, "\n")
-}
 
 func main() {
 	var part int
@@ -36,9 +30,15 @@ func main() {
 
 func shared(input string) [2]int {
 	counts := [1000]int{}
-	for word := range strings.SplitSeq(input, "\n") {
-		num, _ := strconv.Atoi(word)
-		counts[num]++
+
+	n := 0
+	for i := range len(input) {
+		if c := input[i]; c != '\n' {
+			n = n*10 + int(c-'0')
+		} else {
+			counts[n]++
+			n = 0
+		}
 	}
 
 	type entry struct{ count, value int }

@@ -2,16 +2,11 @@ package main
 
 import (
 	_ "embed"
-	"strings"
 	"testing"
 )
 
 //go:embed sample.txt
 var example string
-
-func init() {
-	example = strings.TrimRight(example, "\n")
-}
 
 func Test_part1(t *testing.T) {
 	tests := []struct {
