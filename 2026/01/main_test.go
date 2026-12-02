@@ -48,3 +48,15 @@ func Test_part2(t *testing.T) {
 		})
 	}
 }
+
+func BenchmarkPart1(b *testing.B) {
+	for b.Loop() {
+		part1(shared(input))
+	}
+}
+
+func BenchmarkPart2(b *testing.B) {
+	for b.Loop() {
+		part2(shared(input))
+	}
+}
