@@ -48,3 +48,9 @@ func Test_part2(t *testing.T) {
 		})
 	}
 }
+
+func BenchmarkPart1(b *testing.B) {
+	for b.Loop() {
+		part1(input)
+	}
+}

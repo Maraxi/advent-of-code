@@ -32,14 +32,20 @@ func main() {
 	}
 }
 
+func shared(input string) {}
+
 func part1(input string) int {
-	counts := make(map[string]int)
+	counts := make(map[int]int)
 	for word := range strings.SplitSeq(input, "\n") {
-		counts[word]++
+		num, err := strconv.Atoi(word)
+		if err != nil {
+			panic(err)
+		}
+		counts[num]++
 	}
 
 	bestCounts := [3]int{}
-	bestValues := [3]string{}
+	bestValues := [3]int{}
 
 	for word, count := range counts {
 		for i := range 3 {
@@ -55,11 +61,7 @@ func part1(input string) int {
 
 	product := 1
 	for _, value := range bestValues {
-		val, err := strconv.Atoi(value)
-		if err != nil {
-			panic(err)
-		}
-		product *= val
+		product *= value
 	}
 
 	return product
