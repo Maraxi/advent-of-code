@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"flag"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -21,82 +22,65 @@ func main() {
 	flag.Parse()
 
 	// fmt.Println(input)
+	intermediate := shared(input)
 
 	if part != 2 {
-		result := part1(input)
+		result := part1(intermediate)
 		fmt.Println("part 1 result: ", result)
 	}
 	if part != 1 {
-		result := part2(input)
+		result := part2(intermediate)
 		fmt.Println("part 2 result: ", result)
 	}
 }
 
-func shared(input string) {}
-
-func part1(input string) int {
+func shared(input string) [2]int {
 	counts := [1000]int{}
 	for word := range strings.SplitSeq(input, "\n") {
-		num, err := strconv.Atoi(word)
-		if err != nil {
-			panic(err)
-		}
+		num, _ := strconv.Atoi(word)
 		counts[num]++
 	}
 
-	bestCounts := [3]int{}
-	bestValues := [3]int{}
+	type entry struct{ count, value int }
+
+	most := [3]entry{}
+	least := [3]entry{}
+	for i := range least {
+		least[i].count = math.MinInt
+	}
 
 	for word, count := range counts {
-		for i := range 3 {
-			if count > bestCounts[i] {
-				copy(bestCounts[i+1:], bestCounts[i:2])
-				bestCounts[i] = count
-				copy(bestValues[i+1:], bestValues[i:2])
-				bestValues[i] = word
+		if count == 0 {
+			continue
+		}
+
+		for i, e := range most {
+			if count > e.count {
+				copy(most[i+1:], most[i:])
+				most[i] = entry{count: count, value: word}
+				break
+			}
+		}
+
+		for i, e := range least {
+			if -count > e.count {
+				copy(least[i+1:], least[i:])
+				least[i] = entry{count: -count, value: word}
 				break
 			}
 		}
 	}
 
-	product := 1
-	for _, value := range bestValues {
-		product *= value
+	return [2]int{
+		most[0].value * most[1].value * most[2].value,
+		least[0].value * least[1].value * least[2].value,
 	}
-
-	return product
 }
 
-func part2(input string) int {
-	counts := make(map[string]int)
+func part1(input [2]int) int {
+	return input[0]
+}
 
-	for word := range strings.SplitSeq(input, "\n") {
-		counts[word]++
-	}
-
-	bestCounts := [3]int{1000000, 1000000, 1000000}
-	bestValues := [3]string{}
-
-	for word, count := range counts {
-		for i := range 3 {
-			if count < bestCounts[i] {
-				copy(bestCounts[i+1:], bestCounts[i:2])
-				bestCounts[i] = count
-				copy(bestValues[i+1:], bestValues[i:2])
-				bestValues[i] = word
-				break
-			}
-		}
-	}
-
-	product := 1
-	for _, value := range bestValues {
-		val, err := strconv.Atoi(value)
-		if err != nil {
-			panic(err)
-		}
-		product *= val
-	}
-
-	return product
+func part2(input [2]int) int {
+	return input[1]
 }
