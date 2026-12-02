@@ -4,7 +4,6 @@ import (
 	_ "embed"
 	"flag"
 	"fmt"
-	"slices"
 	"strings"
 )
 
@@ -36,10 +35,11 @@ func part1(input string) int {
 	pos := 0
 	loops := 0
 
-	colors := []byte("roygbv")
+	const colors = "roygbv"
 
 	for _, char := range input {
-		newPos := slices.Index(colors, byte(char))
+		newPos := strings.IndexRune(colors, char)
+
 		if newPos <= pos {
 			loops++
 		}
@@ -49,14 +49,14 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
-	counts := make(map[byte]int)
+	counts := [128]int{}
 
 	for _, char := range input {
-		counts[byte(char)]++
+		counts[char]++
 	}
 
-	colors := []byte("roygbv")
-	choices := []byte("rvbgyo")
+	const colors = "roygbv"
+	const choices = "rvbgyo"
 
 	pos := 0
 	loops := 0
@@ -65,7 +65,8 @@ func part2(input string) int {
 		count := counts[color]
 
 		if count > 0 {
-			newPos := slices.Index(colors, color)
+			newPos := strings.IndexRune(colors, color)
+
 			if newPos <= pos {
 				loops++
 			}
