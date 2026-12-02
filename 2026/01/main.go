@@ -54,16 +54,16 @@ func shared(input string) [2]int {
 			continue
 		}
 
-		for i, e := range most {
-			if count > e.count {
+		for i := range most {
+			if count > most[i].count {
 				copy(most[i+1:], most[i:])
 				most[i] = entry{count: count, value: word}
 				break
 			}
 		}
 
-		for i, e := range least {
-			if -count > e.count {
+		for i := range least {
+			if -count > least[i].count {
 				copy(least[i+1:], least[i:])
 				least[i] = entry{count: -count, value: word}
 				break
