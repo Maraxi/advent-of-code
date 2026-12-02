@@ -39,11 +39,11 @@ func part1(input string) int {
 	colors := []byte("roygbv")
 
 	for _, char := range input {
-		new_pos := slices.Index(colors, byte(char))
-		if new_pos <= pos {
-			loops += 1
+		newPos := slices.Index(colors, byte(char))
+		if newPos <= pos {
+			loops++
 		}
-		pos = new_pos
+		pos = newPos
 	}
 	return 6*loops + pos
 }
@@ -52,10 +52,8 @@ func part2(input string) int {
 	counts := make(map[byte]int)
 
 	for _, char := range input {
-		counts[byte(char)] += 1
+		counts[byte(char)]++
 	}
-
-	fmt.Printf("%v\n", counts)
 
 	colors := []byte("roygbv")
 	choices := []byte("rvbgyo")
@@ -67,13 +65,13 @@ func part2(input string) int {
 		count := counts[color]
 
 		if count > 0 {
-			new_pos := slices.Index(colors, color)
-			if new_pos <= pos {
-				loops += 1
+			newPos := slices.Index(colors, color)
+			if newPos <= pos {
+				loops++
 			}
-			pos = new_pos
+			pos = newPos
+
 			loops += count - 1
-			fmt.Println(pos, " ", loops)
 		}
 	}
 
