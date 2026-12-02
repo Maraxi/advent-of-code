@@ -29,7 +29,7 @@ func main() {
 }
 
 func shared(input string) [2]int {
-	counts := [1000]int{}
+	counts := [1000]int8{}
 
 	n := 0
 	for i := range len(input) {
@@ -41,12 +41,15 @@ func shared(input string) [2]int {
 		}
 	}
 
-	type entry struct{ count, value int }
+	type entry struct {
+		count int8
+		value int
+	}
 
 	most := [3]entry{}
 	least := [3]entry{}
 	for i := range least {
-		least[i].count = math.MinInt
+		least[i].count = math.MinInt8
 	}
 
 	for word, count := range counts {
