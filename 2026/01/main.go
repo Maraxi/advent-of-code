@@ -46,8 +46,10 @@ func shared(input string) [2]int {
 		value int
 	}
 
-	most := [3]entry{}
-	least := [3]entry{}
+	const items = 3
+
+	most := [items]entry{}
+	least := [items]entry{}
 	for i := range least {
 		least[i].count = math.MinInt8
 	}
@@ -57,20 +59,22 @@ func shared(input string) [2]int {
 			continue
 		}
 
-		for i := range most {
-			if count > most[i].count {
-				copy(most[i+1:], most[i:])
-				most[i] = entry{count: count, value: word}
-				break
+		if count > most[0].count {
+			i := 0
+			for i+1 < items && count > most[i+1].count {
+				most[i] = most[i+1]
+				i++
 			}
+			most[i] = entry{count: count, value: word}
 		}
 
-		for i := range least {
-			if -count > least[i].count {
-				copy(least[i+1:], least[i:])
-				least[i] = entry{count: -count, value: word}
-				break
+		if -count > least[0].count {
+			i := 0
+			for i+1 < items && -count > least[i+1].count {
+				least[i] = least[i+1]
+				i++
 			}
+			least[i] = entry{count: -count, value: word}
 		}
 	}
 
