@@ -1,0 +1,38 @@
+package main
+
+import (
+	"aoc/2026/day01"
+	"aoc/2026/day02"
+	"fmt"
+	"time"
+)
+
+func main() {
+	solutions := [...]func() (int, int){
+		day01.Solve,
+		day02.Solve,
+	}
+
+	type result struct {
+		day    int
+		s1, s2 int
+		time   time.Duration
+	}
+	results := [len(solutions)]result{}
+
+	start := time.Now()
+	for i, solution := range solutions {
+		dayStart := time.Now()
+		s1, s2 := solution()
+		results[i] = result{day: i + 1, s1: s1, s2: s2, time: time.Since(dayStart)}
+	}
+	totalTime := time.Since(start)
+
+	for _, res := range results {
+		fmt.Printf(
+			"Day %02d - part 1: %-20v part 2: %-20v time: %v\n",
+			res.day, res.s1, res.s2, res.time)
+	}
+
+	fmt.Println("Total runtime:", totalTime)
+}
