@@ -3,11 +3,21 @@
 version: "2"
 linters:
   default: standard
+  enable:
+    - gocritic
+    - modernize
+    - prealloc
+    - revive
+    - unconvert
+  settings:
+    revive:
+      enable-default-rules: true
+      rules:
+        - name: exported
+          disabled: true
+        - name: package-comments
+          disabled: true
 formatters:
   enable:
-    - gci
-    - gofmt
     - gofumpt
     - goimports
-    - golines
-    - swaggo
