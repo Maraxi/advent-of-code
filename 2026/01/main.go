@@ -35,7 +35,7 @@ func main() {
 func shared(input string) {}
 
 func part1(input string) int {
-	counts := make(map[int]int)
+	counts := [1000]int{}
 	for word := range strings.SplitSeq(input, "\n") {
 		num, err := strconv.Atoi(word)
 		if err != nil {
