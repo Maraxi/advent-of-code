@@ -20,7 +20,7 @@ case $year in
     file="${folder}/${year}/input/${padded_day}.input"
     ;;
   *)
-    file="${folder}/${year}/${padded_day}/input.txt"
+    file="${folder}/${year}/day${padded_day}/input.txt"
     ;;
 esac
 mkdir -p "$(dirname "$file")"
