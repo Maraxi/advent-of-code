@@ -3,6 +3,7 @@ package main
 import (
 	"aoc/2026/day01"
 	"aoc/2026/day02"
+	"aoc/2026/day03"
 	"fmt"
 	"time"
 )
@@ -11,6 +12,7 @@ func main() {
 	solutions := [...]func() (int, int){
 		day01.Solve,
 		day02.Solve,
+		day03.Solve,
 	}
 
 	type result struct {
