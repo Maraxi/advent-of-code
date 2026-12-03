@@ -15,6 +15,10 @@ Single day:
 
     go test ./day01
 
+Single part of a day:
+
+    go test -run=part2 ./day01
+
 All days:
 
     go test ./...
