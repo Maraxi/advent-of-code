@@ -46,13 +46,13 @@ func Test_part2(t *testing.T) {
 	}
 }
 
-func Benchmark02Part1(b *testing.B) {
+func Benchmark03Part1(b *testing.B) {
 	for b.Loop() {
 		part1(input)
 	}
 }
 
-func Benchmark02Part2(b *testing.B) {
+func Benchmark03Part2(b *testing.B) {
 	for b.Loop() {
 		part2(input)
 	}
