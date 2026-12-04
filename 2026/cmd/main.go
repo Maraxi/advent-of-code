@@ -4,6 +4,7 @@ import (
 	"aoc/2026/day01"
 	"aoc/2026/day02"
 	"aoc/2026/day03"
+	"aoc/2026/day04"
 	"fmt"
 	"time"
 )
@@ -13,6 +14,7 @@ func main() {
 		day01.Solve,
 		day02.Solve,
 		day03.Solve,
+		day04.Solve,
 	}
 
 	type result struct {
