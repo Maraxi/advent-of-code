@@ -24,9 +24,9 @@ type Set struct {
 	sum   int
 }
 
-func (s *Set) Add(i int)      { s.words[i>>6] |= 1 << (i & 63); s.sum += i }
-func (s *Set) Has(i int) bool { return s.words[i>>6]&(1<<(i&63)) != 0 }
-func (s *Set) Sum() int       { return s.sum }
+func (s *Set) Add(i uint32)      { s.words[i>>6] |= 1 << (i & 63); s.sum += int(i) }
+func (s *Set) Has(i uint32) bool { return s.words[i>>6]&(1<<(i&63)) != 0 }
+func (s *Set) Sum() int          { return s.sum }
 
 func shared(input string) (int, int) {
 	buttons := parse(input)
@@ -34,7 +34,7 @@ func shared(input string) (int, int) {
 	mapper := &Set{}
 	mapper.Add(0)
 
-	results := make([]int, 0, N)
+	results := make([]uint32, 0, N)
 	results = append(results, 0)
 
 	start := 0
@@ -79,11 +79,11 @@ const (
 
 type button struct {
 	op   op
-	num1 int
-	num2 int
+	num1 uint32
+	num2 uint32
 }
 
-func (b *button) press(arg int) int {
+func (b *button) press(arg uint32) uint32 {
 	switch b.op {
 	case opAppend:
 		if arg >= b.num2 {
@@ -96,7 +96,7 @@ func (b *button) press(arg int) int {
 		}
 		return b.num1 * arg
 	case opDiv:
-		return (arg * b.num2) >> 16
+		return (arg * b.num2) >> 18
 	case opBksp:
 		return arg / 10
 	case opOct:
@@ -113,16 +113,16 @@ func (b *button) press(arg int) int {
 		}
 
 		if arg%10 == b.num1 {
-			arg += b.num2
+			arg += b.num2 - b.num1
 		}
 		if arg >= 10 && uint(arg%100-10*b.num1) < 10 {
-			arg += 10 * b.num2
+			arg += 10 * (b.num2 - b.num1)
 		}
 		if arg >= 100 && uint(arg%1000-100*b.num1) < 100 {
-			arg += 100 * b.num2
+			arg += 100 * (b.num2 - b.num1)
 		}
 		if arg >= 1000 && uint(arg-1000*b.num1) < 1000 {
-			arg += 1000 * b.num2
+			arg += 1000 * (b.num2 - b.num1)
 		}
 
 		return arg
@@ -138,17 +138,17 @@ func parse(input string) []button {
 
 		switch len(word) {
 		case 3:
-			num := int(word[1] - '0')
+			num := uint32(word[1] - '0')
 			btn = button{op: opAppend, num1: num, num2: N / 10}
 		case 4:
 			switch word[1] {
 			case '*':
-				num := int(word[2] - '0')
+				num := uint32(word[2] - '0')
 				cutoff := (N - 1) / num
 				btn = button{op: opMul, num1: num, num2: cutoff}
 			case '/':
-				num := int(word[2] - '0')
-				inverse := (1<<16)/num + 1
+				num := uint32(word[2] - '0')
+				inverse := (1<<18)/num + 1
 				btn = button{op: opDiv, num1: num, num2: inverse}
 			}
 		case 5:
@@ -160,7 +160,7 @@ func parse(input string) []button {
 			case word == "[bksp]":
 				btn = button{op: opBksp}
 			case word[2:4] == "->":
-				btn = button{op: opReplace, num1: int(word[1] - '0'), num2: int(word[4] - word[1])}
+				btn = button{op: opReplace, num1: uint32(word[1] - '0'), num2: uint32(word[4] - '0')}
 			}
 		}
 		if btn.op == opInvalid {
