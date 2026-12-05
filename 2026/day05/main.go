@@ -111,11 +111,20 @@ func (b *button) press(arg int) int {
 		if arg == 0 && b.num1 == 0 {
 			return b.num2
 		}
-		for i := 1; i <= arg; i *= 10 {
-			if (arg/i)%10 == b.num1 {
-				arg += i * b.num2
-			}
+
+		if arg%10 == b.num1 {
+			arg += b.num2
 		}
+		if arg >= 10 && uint(arg%100-10*b.num1) < 10 {
+			arg += 10 * b.num2
+		}
+		if arg >= 100 && uint(arg%1000-100*b.num1) < 100 {
+			arg += 100 * b.num2
+		}
+		if arg >= 1000 && uint(arg-1000*b.num1) < 1000 {
+			arg += 1000 * b.num2
+		}
+
 		return arg
 	}
 	return arg
