@@ -41,6 +41,11 @@ type state struct {
 	position int
 }
 
+func (s *state) visit(val uint32) {
+	s.results[s.position] = val
+	s.position += s.seen.Add(val)
+}
+
 func shared(input string) (int, int) {
 	buttons := parse(input)
 
@@ -96,8 +101,7 @@ type button struct {
 func (b *button) pressMany(current *state, frontier []uint32) {
 	for _, val := range frontier {
 		newVal := b.press(val)
-		current.results[current.position] = newVal
-		current.position += current.seen.Add(newVal)
+		current.visit(newVal)
 	}
 }
 
