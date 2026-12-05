@@ -27,21 +27,25 @@ All days:
 
 Benchmarks from a day:
 
-    go test -bench=. -benchmem -count 5 ./day01 | tee /tmp/aoc-go-benchmarks; benchstat /tmp/aoc-go-benchmarks
+    go test -bench=. -benchmem -count 6 ./day01 | tee /tmp/aoc-go-benchmarks; benchstat /tmp/aoc-go-benchmarks
 
 ## Profiling
 
-Generate a profile
+Generate a profile for a day `day01`:
 
-    go test -bench=BenchmarkShared$ -benchtime=10s -cpuprofile /tmp/aoc-go-cpu.out ./day01
+    go test -bench=. -benchtime=10s -cpuprofile /tmp/aoc-go-cpu.out ./day01
 
-Analysing a day:
+Analysing the profile:
 
     go tool pprof -top /tmp/aoc-go-cpu.out
 
-Per-line listing:
+Per-line listing for everything, only listing files matching `day01`:
 
-    go tool pprof -list 'shared' /tmp/aoc-go-cpu.out
+    go tool pprof -list 'day01\.' /tmp/aoc-go-cpu.out
+
+Per-line listing for a function `foo`:
+
+    go tool pprof -list 'foo' /tmp/aoc-go-cpu.out
 
 Interactive view:
 
