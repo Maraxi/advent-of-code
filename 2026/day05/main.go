@@ -96,7 +96,7 @@ func (b *button) press(arg int) int {
 		}
 		return b.num1 * arg
 	case opDiv:
-		return arg / b.num1
+		return (arg * b.num2) >> 16
 	case opBksp:
 		return arg / 10
 	case opOct:
@@ -139,7 +139,8 @@ func parse(input string) []button {
 				btn = button{op: opMul, num1: num, num2: cutoff}
 			case '/':
 				num := int(word[2] - '0')
-				btn = button{op: opDiv, num1: num}
+				inverse := (1<<16)/num + 1
+				btn = button{op: opDiv, num1: num, num2: inverse}
 			}
 		case 5:
 			if word == "[oct]" {
