@@ -86,12 +86,12 @@ func parse(input string) []button {
 			switch word[1] {
 			case '*':
 				num := int(word[2] - '0')
+				cutoff := (N - 1) / num
 				button = func(arg int) int {
-					newVal := arg * num
-					if newVal >= 10000 {
+					if arg > cutoff {
 						return arg
 					}
-					return newVal
+					return num * arg
 				}
 			case '/':
 				num := int(word[2] - '0')
