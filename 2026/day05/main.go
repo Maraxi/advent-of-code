@@ -48,7 +48,7 @@ func shared(input string) (int, int) {
 		for i := start; i < end; i++ {
 			val := results[i]
 			for j := range len(buttons) {
-				newVal := buttons[j].press(val)
+				newVal := buttons[j](val)
 				if !mapper.Has(newVal) {
 					results = append(results, newVal)
 					mapper.Add(newVal)
@@ -65,17 +65,18 @@ func shared(input string) (int, int) {
 	return result1, mapper.Sum()
 }
 
-type button struct{ press func(int) int }
+type button func(int) int
 
 func parse(input string) []button {
 	buttons := make([]button, 0)
 
 	for word := range strings.SplitSeq(input, " ") {
-		button := button{}
+		var button button
+
 		switch len(word) {
 		case 3:
 			num := int(word[1] - '0')
-			button.press = func(arg int) int {
+			button = func(arg int) int {
 				if arg >= 1000 {
 					return arg
 				}
@@ -85,7 +86,7 @@ func parse(input string) []button {
 			switch word[1] {
 			case '*':
 				num := int(word[2] - '0')
-				button.press = func(arg int) int {
+				button = func(arg int) int {
 					newVal := arg * num
 					if newVal >= 10000 {
 						return arg
@@ -94,13 +95,11 @@ func parse(input string) []button {
 				}
 			case '/':
 				num := int(word[2] - '0')
-				button.press = func(arg int) int { return arg / num }
-			default:
-				fmt.Println("unknown button", word)
+				button = func(arg int) int { return arg / num }
 			}
 		case 5:
 			if word == "[oct]" {
-				button.press = func(arg int) int {
+				button = func(arg int) int {
 					octal := strconv.FormatInt(int64(arg), 8)
 					res, _ := strconv.ParseInt(octal, 10, 64)
 					newVal := int(res)
@@ -110,24 +109,21 @@ func parse(input string) []button {
 					}
 					return newVal
 				}
-			} else {
-				fmt.Println("unknown button", word)
 			}
 		case 6:
 			switch {
 			case word == "[bksp]":
-				button.press = func(arg int) int { return arg / 10 }
+				button = func(arg int) int { return arg / 10 }
 			case word[2:4] == "->":
-				button.press = func(arg int) int {
+				button = func(arg int) int {
 					str := strconv.Itoa(arg)
 					replaced := strings.ReplaceAll(str, word[1:2], word[4:5])
 					res, _ := strconv.Atoi(replaced)
 					return res
 				}
-			default:
-				fmt.Println("unknown button", word)
 			}
-		default:
+		}
+		if button == nil {
 			fmt.Println("unknown button", word)
 		}
 		buttons = append(buttons, button)
