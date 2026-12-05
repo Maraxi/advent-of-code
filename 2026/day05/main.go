@@ -82,8 +82,6 @@ type button struct {
 	op   op
 	num1 int
 	num2 int
-	from string
-	to   string
 }
 
 func (b *button) press(arg int) int {
@@ -112,10 +110,15 @@ func (b *button) press(arg int) int {
 		}
 		return newVal
 	case opReplace:
-		str := strconv.Itoa(arg)
-		replaced := strings.ReplaceAll(str, b.from, b.to)
-		res, _ := strconv.Atoi(replaced)
-		return res
+		if arg == 0 && b.num1 == 0 {
+			return b.num2
+		}
+		for i := 1; i <= arg; i *= 10 {
+			if (arg/i)%10 == b.num1 {
+				arg += i * b.num2
+			}
+		}
+		return arg
 	}
 	return arg
 }
@@ -149,7 +152,7 @@ func parse(input string) []button {
 			case word == "[bksp]":
 				btn = button{op: opBksp}
 			case word[2:4] == "->":
-				btn = button{op: opReplace, from: word[1:2], to: word[4:5]}
+				btn = button{op: opReplace, num1: int(word[1] - '0'), num2: int(word[4] - word[1])}
 			}
 		}
 		if btn.op == opInvalid {
