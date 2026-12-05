@@ -3,7 +3,6 @@ package day05
 import (
 	_ "embed"
 	"fmt"
-	"strconv"
 	"strings"
 )
 
@@ -101,14 +100,13 @@ func (b *button) press(arg int) int {
 	case opBksp:
 		return arg / 10
 	case opOct:
-		octal := strconv.FormatInt(int64(arg), 8)
-		res, _ := strconv.ParseInt(octal, 10, 64)
-		newVal := int(res)
-
-		if newVal >= N {
+		if arg > 0o7777 {
 			return arg
 		}
-		return newVal
+		return arg&0o7 +
+			((arg>>3)&0o7)*10 +
+			((arg>>6)&0o7)*100 +
+			((arg>>9)&0o7)*1000
 	case opReplace:
 		if arg == 0 && b.num1 == 0 {
 			return b.num2
