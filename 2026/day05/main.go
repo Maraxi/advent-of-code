@@ -25,11 +25,11 @@ type state struct {
 	position int
 }
 
-func (s *state) visit(val uint32) {
-	s.results[s.position] = val
+func (s *state) visit(val uint32, position int) int {
+	s.results[position] = val
 	isNew := 1 ^ s.seen[val]
 	s.seen[val] = 1
-	s.position += int(isNew)
+	return position + int(isNew)
 }
 
 func shared(input string) (int, int) {
@@ -92,43 +92,45 @@ type button struct {
 }
 
 func (b *button) pressMany(current *state, frontier []uint32) {
+	position := current.position
+
 	switch b.op {
 	case opAppend:
 		for _, arg := range frontier {
 			if arg >= b.num2 {
 				continue
 			}
-			current.visit(10*arg + b.num1)
+			position = current.visit(10*arg+b.num1, position)
 		}
 	case opMul:
 		for _, arg := range frontier {
 			if arg > b.num2 {
 				continue
 			}
-			current.visit(b.num1 * arg)
+			position = current.visit(b.num1*arg, position)
 		}
 	case opDiv:
 		for _, arg := range frontier {
-			current.visit((arg * b.num2) >> 18)
+			position = current.visit((arg*b.num2)>>18, position)
 		}
 	case opBksp:
 		for _, arg := range frontier {
-			current.visit(arg / 10)
+			position = current.visit(arg/10, position)
 		}
 	case opOct:
 		for _, arg := range frontier {
 			if arg > 0o7777 {
 				continue
 			}
-			current.visit(arg&0o7 +
-				((arg>>3)&0o7)*10 +
-				((arg>>6)&0o7)*100 +
-				((arg>>9)&0o7)*1000)
+			position = current.visit(arg&0o7+
+				((arg>>3)&0o7)*10+
+				((arg>>6)&0o7)*100+
+				((arg>>9)&0o7)*1000, position)
 		}
 	case opReplace:
 		for _, arg := range frontier {
 			if arg == 0 && b.num1 == 0 {
-				current.visit(b.num2)
+				position = current.visit(b.num2, position)
 				continue
 			}
 
@@ -145,9 +147,11 @@ func (b *button) pressMany(current *state, frontier []uint32) {
 				arg += 1000 * (b.num2 - b.num1)
 			}
 
-			current.visit(arg)
+			position = current.visit(arg, position)
 		}
 	}
+
+	current.position = position
 }
 
 func parse(input string) []button {
