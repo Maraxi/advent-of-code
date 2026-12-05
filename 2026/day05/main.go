@@ -33,6 +33,7 @@ func shared(input string) (int, int) {
 	buttons := parse(input)
 
 	mapper := &Set{}
+	mapper.Add(0)
 
 	results := make([]int, 0, N)
 	results = append(results, 0)
@@ -48,7 +49,7 @@ func shared(input string) (int, int) {
 		for i := start; i < end; i++ {
 			val := results[i]
 			for j := range len(buttons) {
-				newVal := buttons[j](val)
+				newVal := buttons[j].press(val)
 				if !mapper.Has(newVal) {
 					results = append(results, newVal)
 					mapper.Add(newVal)
@@ -65,68 +66,96 @@ func shared(input string) (int, int) {
 	return result1, mapper.Sum()
 }
 
-type button func(int) int
+type op uint8
+
+const (
+	opInvalid op = iota
+	opAppend
+	opMul
+	opDiv
+	opOct
+	opBksp
+	opReplace
+)
+
+type button struct {
+	op   op
+	num1 int
+	num2 int
+	from string
+	to   string
+}
+
+func (b *button) press(arg int) int {
+	switch b.op {
+	case opAppend:
+		if arg >= b.num2 {
+			return arg
+		}
+		return 10*arg + b.num1
+	case opMul:
+		if arg > b.num2 {
+			return arg
+		}
+		return b.num1 * arg
+	case opDiv:
+		return arg / b.num1
+	case opBksp:
+		return arg / 10
+	case opOct:
+		octal := strconv.FormatInt(int64(arg), 8)
+		res, _ := strconv.ParseInt(octal, 10, 64)
+		newVal := int(res)
+
+		if newVal >= N {
+			return arg
+		}
+		return newVal
+	case opReplace:
+		str := strconv.Itoa(arg)
+		replaced := strings.ReplaceAll(str, b.from, b.to)
+		res, _ := strconv.Atoi(replaced)
+		return res
+	}
+	return arg
+}
 
 func parse(input string) []button {
 	buttons := make([]button, 0)
 
 	for word := range strings.SplitSeq(input, " ") {
-		var button button
+		var btn button
 
 		switch len(word) {
 		case 3:
 			num := int(word[1] - '0')
-			button = func(arg int) int {
-				if arg >= 1000 {
-					return arg
-				}
-				return 10*arg + num
-			}
+			btn = button{op: opAppend, num1: num, num2: N / 10}
 		case 4:
 			switch word[1] {
 			case '*':
 				num := int(word[2] - '0')
 				cutoff := (N - 1) / num
-				button = func(arg int) int {
-					if arg > cutoff {
-						return arg
-					}
-					return num * arg
-				}
+				btn = button{op: opMul, num1: num, num2: cutoff}
 			case '/':
 				num := int(word[2] - '0')
-				button = func(arg int) int { return arg / num }
+				btn = button{op: opDiv, num1: num}
 			}
 		case 5:
 			if word == "[oct]" {
-				button = func(arg int) int {
-					octal := strconv.FormatInt(int64(arg), 8)
-					res, _ := strconv.ParseInt(octal, 10, 64)
-					newVal := int(res)
-
-					if newVal >= 10000 {
-						return arg
-					}
-					return newVal
-				}
+				btn = button{op: opOct}
 			}
 		case 6:
 			switch {
 			case word == "[bksp]":
-				button = func(arg int) int { return arg / 10 }
+				btn = button{op: opBksp}
 			case word[2:4] == "->":
-				button = func(arg int) int {
-					str := strconv.Itoa(arg)
-					replaced := strings.ReplaceAll(str, word[1:2], word[4:5])
-					res, _ := strconv.Atoi(replaced)
-					return res
-				}
+				btn = button{op: opReplace, from: word[1:2], to: word[4:5]}
 			}
 		}
-		if button == nil {
+		if btn.op == opInvalid {
 			fmt.Println("unknown button", word)
 		}
-		buttons = append(buttons, button)
+		buttons = append(buttons, btn)
 	}
 	return buttons
 }
