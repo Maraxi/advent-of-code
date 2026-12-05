@@ -37,7 +37,7 @@ func sum(slice []uint32) int {
 
 type state struct {
 	seen     Set
-	results  [N]uint32
+	results  [N + 1]uint32
 	position int
 }
 
@@ -66,8 +66,7 @@ func shared(input string) (int, int) {
 		}
 		frontier := current.results[start:end]
 		for j := range len(buttons) {
-			btn := buttons[j]
-			btn.pressMany(current, frontier)
+			buttons[j].pressMany(current, frontier)
 		}
 		start = end
 		end = current.position
@@ -99,57 +98,62 @@ type button struct {
 }
 
 func (b *button) pressMany(current *state, frontier []uint32) {
-	for _, val := range frontier {
-		newVal := b.press(val)
-		current.visit(newVal)
-	}
-}
-
-func (b *button) press(arg uint32) uint32 {
 	switch b.op {
 	case opAppend:
-		if arg >= b.num2 {
-			return arg
+		for _, arg := range frontier {
+			if arg >= b.num2 {
+				continue
+			}
+			current.visit(10*arg + b.num1)
 		}
-		return 10*arg + b.num1
 	case opMul:
-		if arg > b.num2 {
-			return arg
+		for _, arg := range frontier {
+			if arg > b.num2 {
+				continue
+			}
+			current.visit(b.num1 * arg)
 		}
-		return b.num1 * arg
 	case opDiv:
-		return (arg * b.num2) >> 18
+		for _, arg := range frontier {
+			current.visit((arg * b.num2) >> 18)
+		}
 	case opBksp:
-		return arg / 10
+		for _, arg := range frontier {
+			current.visit(arg / 10)
+		}
 	case opOct:
-		if arg > 0o7777 {
-			return arg
+		for _, arg := range frontier {
+			if arg > 0o7777 {
+				continue
+			}
+			current.visit(arg&0o7 +
+				((arg>>3)&0o7)*10 +
+				((arg>>6)&0o7)*100 +
+				((arg>>9)&0o7)*1000)
 		}
-		return arg&0o7 +
-			((arg>>3)&0o7)*10 +
-			((arg>>6)&0o7)*100 +
-			((arg>>9)&0o7)*1000
 	case opReplace:
-		if arg == 0 && b.num1 == 0 {
-			return b.num2
-		}
+		for _, arg := range frontier {
+			if arg == 0 && b.num1 == 0 {
+				current.visit(b.num2)
+				continue
+			}
 
-		if arg%10 == b.num1 {
-			arg += b.num2 - b.num1
-		}
-		if arg >= 10 && uint(arg%100-10*b.num1) < 10 {
-			arg += 10 * (b.num2 - b.num1)
-		}
-		if arg >= 100 && uint(arg%1000-100*b.num1) < 100 {
-			arg += 100 * (b.num2 - b.num1)
-		}
-		if arg >= 1000 && uint(arg-1000*b.num1) < 1000 {
-			arg += 1000 * (b.num2 - b.num1)
-		}
+			if arg%10 == b.num1 {
+				arg += b.num2 - b.num1
+			}
+			if arg >= 10 && uint(arg%100-10*b.num1) < 10 {
+				arg += 10 * (b.num2 - b.num1)
+			}
+			if arg >= 100 && uint(arg%1000-100*b.num1) < 100 {
+				arg += 100 * (b.num2 - b.num1)
+			}
+			if arg >= 1000 && uint(arg-1000*b.num1) < 1000 {
+				arg += 1000 * (b.num2 - b.num1)
+			}
 
-		return arg
+			current.visit(arg)
+		}
 	}
-	return arg
 }
 
 func parse(input string) []button {
