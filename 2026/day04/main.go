@@ -16,39 +16,26 @@ func part1(input string) int {
 	total := 0
 
 	for line := range strings.Lines(input) {
-		// fmt.Print(line)
-
 	loop:
 		for mod := 1; mod <= len(line); mod++ {
 			buffer := [10]byte{}
-			for i := range len(buffer) {
-				buffer[i] = ' '
-			}
 
-		inner:
 			for i := range len(line) {
 				char := line[i]
 				switch char {
-				case '\n':
-					// fmt.Println(mod, buffer)
-					// fmt.Println(string(buffer[:]), mod)
-					// fmt.Println("####")
-					total += mod
-					break loop
 				case 'r', 'o', 'y', 'g', 'b', 'v':
 					pos := i % mod
-					// fmt.Printf("%v %c %c\n", mod, char, buffer[pos])
 					switch buffer[pos] {
-					case 0, ' ':
+					case 0:
 						buffer[pos] = char
 					case char:
 					default:
-						break inner
+						continue loop
 					}
-				default:
-					// fmt.Printf("%c", char)
 				}
 			}
+			total += mod
+			break
 		}
 	}
 
@@ -95,6 +82,8 @@ loop:
 			}
 		}
 	}
+
+	// fmt.Println(len(line), total)
 
 	return total
 }
