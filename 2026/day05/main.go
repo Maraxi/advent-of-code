@@ -35,42 +35,43 @@ func sum(slice []uint32) int {
 	return int(result)
 }
 
+type state struct {
+	seen     Set
+	results  [N]uint32
+	position int
+}
+
 func shared(input string) (int, int) {
 	buttons := parse(input)
 
-	mapper := &Set{}
-	mapper.Add(0)
-
-	results := [N]uint32{}
+	current := &state{}
+	current.seen.Add(0)
+	current.position = 1
 
 	start := 0
 	end := 1
-	position := 1
 
 	var result1 int
 	var alreadySummed int
 
 	for c := 0; ; c++ {
 		if c == 3 {
-			result1 = sum(results[:position])
-			alreadySummed = position
+			result1 = sum(current.results[:current.position])
+			alreadySummed = current.position
 		}
-		for i := start; i < end; i++ {
-			val := results[i]
-			for j := range len(buttons) {
-				newVal := buttons[j].press(val)
-				results[position] = newVal
-				position += mapper.Add(newVal)
-			}
+		frontier := current.results[start:end]
+		for j := range len(buttons) {
+			btn := buttons[j]
+			btn.pressMany(current, frontier)
 		}
 		start = end
-		end = position
+		end = current.position
 		if start == end {
 			break
 		}
 	}
 
-	result2 := result1 + sum(results[alreadySummed:end])
+	result2 := result1 + sum(current.results[alreadySummed:end])
 	return result1, result2
 }
 
@@ -90,6 +91,14 @@ type button struct {
 	op   op
 	num1 uint32
 	num2 uint32
+}
+
+func (b *button) pressMany(current *state, frontier []uint32) {
+	for _, val := range frontier {
+		newVal := b.press(val)
+		current.results[current.position] = newVal
+		current.position += current.seen.Add(newVal)
+	}
 }
 
 func (b *button) press(arg uint32) uint32 {
