@@ -3,7 +3,6 @@ package day05
 import (
 	_ "embed"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -16,7 +15,54 @@ func init() {
 }
 
 func Solve() (int, int) {
-	return part1(input), part2(input)
+	return shared(input)
+}
+
+const N = 10000
+
+type Set struct {
+	words [(N + 63) / 64]uint64
+	sum   int
+}
+
+func (s *Set) Add(i int)      { s.words[i>>6] |= 1 << (i & 63); s.sum += i }
+func (s *Set) Has(i int) bool { return s.words[i>>6]&(1<<(i&63)) != 0 }
+func (s *Set) Sum() int       { return s.sum }
+
+func shared(input string) (int, int) {
+	buttons := parse(input)
+
+	mapper := &Set{}
+
+	results := make([]int, 0, N)
+	results = append(results, 0)
+
+	start := 0
+	end := 1
+
+	var result1 int
+	for c := 0; ; c++ {
+		if c == 3 {
+			result1 = mapper.Sum()
+		}
+		for i := start; i < end; i++ {
+			val := results[i]
+			for j := range len(buttons) {
+				newVal := buttons[j].press(val)
+				if !mapper.Has(newVal) {
+					results = append(results, newVal)
+					mapper.Add(newVal)
+				}
+			}
+		}
+		start = end
+		end = len(results)
+		if start == end {
+			break
+		}
+	}
+
+	return result1, mapper.Sum()
 }
 
 type button struct{ press func(int) int }
@@ -26,7 +72,8 @@ func parse(input string) []button {
 
 	for word := range strings.SplitSeq(input, " ") {
 		button := button{}
-		if len(word) == 3 {
+		switch len(word) {
+		case 3:
 			num := int(word[1] - '0')
 			button.press = func(arg int) int {
 				if arg >= 1000 {
@@ -34,8 +81,9 @@ func parse(input string) []button {
 				}
 				return 10*arg + num
 			}
-		} else if len(word) == 4 {
-			if word[1] == '*' {
+		case 4:
+			switch word[1] {
+			case '*':
 				num := int(word[2] - '0')
 				button.press = func(arg int) int {
 					newVal := arg * num
@@ -44,13 +92,13 @@ func parse(input string) []button {
 					}
 					return newVal
 				}
-			} else if word[1] == '/' {
+			case '/':
 				num := int(word[2] - '0')
 				button.press = func(arg int) int { return arg / num }
-			} else {
+			default:
 				fmt.Println("unknown button", word)
 			}
-		} else if len(word) == 5 {
+		case 5:
 			if word == "[oct]" {
 				button.press = func(arg int) int {
 					octal := strconv.FormatInt(int64(arg), 8)
@@ -65,88 +113,24 @@ func parse(input string) []button {
 			} else {
 				fmt.Println("unknown button", word)
 			}
-		} else if len(word) == 6 {
-			if word == "[bksp]" {
+		case 6:
+			switch {
+			case word == "[bksp]":
 				button.press = func(arg int) int { return arg / 10 }
-			} else if word[2:4] == "->" {
+			case word[2:4] == "->":
 				button.press = func(arg int) int {
 					str := strconv.Itoa(arg)
 					replaced := strings.ReplaceAll(str, word[1:2], word[4:5])
 					res, _ := strconv.Atoi(replaced)
 					return res
 				}
-			} else {
+			default:
 				fmt.Println("unknown button", word)
 			}
-		} else {
+		default:
 			fmt.Println("unknown button", word)
 		}
 		buttons = append(buttons, button)
 	}
 	return buttons
-}
-
-func part1(input string) int {
-	buttons := parse(input)
-
-	results := make([]int, 0)
-	results = append(results, 0)
-
-	start := 0
-	end := 1
-
-	for range 3 {
-		for i := start; i < end; i++ {
-			val := results[i]
-			for j := range len(buttons) {
-				newVal := buttons[j].press(val)
-				if !slices.Contains(results, newVal) {
-					results = append(results, newVal)
-				}
-			}
-		}
-		start = end
-		end = len(results)
-	}
-
-	result := 0
-	for _, val := range results {
-		result += val
-	}
-
-	return result
-}
-
-func part2(input string) int {
-	buttons := parse(input)
-
-	results := make([]int, 0)
-	results = append(results, 0)
-
-	start := 0
-	end := 1
-
-	for {
-		for i := start; i < end; i++ {
-			val := results[i]
-			for j := range len(buttons) {
-				newVal := buttons[j].press(val)
-				if !slices.Contains(results, newVal) {
-					results = append(results, newVal)
-				}
-			}
-		}
-		start = end
-		end = len(results)
-		if start == end {
-			break
-		}
-	}
-
-	result := 0
-	for _, val := range results {
-		result += val
-	}
-
-	return result
 }
