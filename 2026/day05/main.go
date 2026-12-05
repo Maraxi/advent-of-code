@@ -19,38 +19,24 @@ func Solve() (int, int) {
 
 const N = 10000
 
-type Set [(N + 63) / 64]uint64
-
-func (s *Set) Add(i uint32) int {
-	bit := 1 & ^(s[i>>6] >> (i & 63))
-	s[i>>6] |= 1 << (i & 63)
-	return int(bit)
-}
-
-func sum(slice []uint32) int {
-	var result uint32
-	for _, val := range slice {
-		result += val
-	}
-	return int(result)
-}
-
 type state struct {
-	seen     Set
+	seen     [N]uint8
 	results  [N + 1]uint32
 	position int
 }
 
 func (s *state) visit(val uint32) {
 	s.results[s.position] = val
-	s.position += s.seen.Add(val)
+	isNew := 1 ^ s.seen[val]
+	s.seen[val] = 1
+	s.position += int(isNew)
 }
 
 func shared(input string) (int, int) {
 	buttons := parse(input)
 
 	current := &state{}
-	current.seen.Add(0)
+	current.seen[0] = 1
 	current.position = 1
 
 	start := 0
@@ -77,6 +63,14 @@ func shared(input string) (int, int) {
 
 	result2 := result1 + sum(current.results[alreadySummed:end])
 	return result1, result2
+}
+
+func sum(slice []uint32) int {
+	var result uint32
+	for _, val := range slice {
+		result += val
+	}
+	return int(result)
 }
 
 type op uint8
