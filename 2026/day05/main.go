@@ -19,14 +19,21 @@ func Solve() (int, int) {
 
 const N = 10000
 
-type Set struct {
-	words [(N + 63) / 64]uint64
-	sum   int
+type Set [(N + 63) / 64]uint64
+
+func (s *Set) Add(i uint32) int {
+	bit := 1 & ^(s[i>>6] >> (i & 63))
+	s[i>>6] |= 1 << (i & 63)
+	return int(bit)
 }
 
-func (s *Set) Add(i uint32)      { s.words[i>>6] |= 1 << (i & 63); s.sum += int(i) }
-func (s *Set) Has(i uint32) bool { return s.words[i>>6]&(1<<(i&63)) != 0 }
-func (s *Set) Sum() int          { return s.sum }
+func sum(slice []uint32) int {
+	var result uint32
+	for _, val := range slice {
+		result += val
+	}
+	return int(result)
+}
 
 func shared(input string) (int, int) {
 	buttons := parse(input)
@@ -34,35 +41,37 @@ func shared(input string) (int, int) {
 	mapper := &Set{}
 	mapper.Add(0)
 
-	results := make([]uint32, 0, N)
-	results = append(results, 0)
+	results := [N]uint32{}
 
 	start := 0
 	end := 1
+	position := 1
 
 	var result1 int
+	var alreadySummed int
+
 	for c := 0; ; c++ {
 		if c == 3 {
-			result1 = mapper.Sum()
+			result1 = sum(results[:position])
+			alreadySummed = position
 		}
 		for i := start; i < end; i++ {
 			val := results[i]
 			for j := range len(buttons) {
 				newVal := buttons[j].press(val)
-				if !mapper.Has(newVal) {
-					results = append(results, newVal)
-					mapper.Add(newVal)
-				}
+				results[position] = newVal
+				position += mapper.Add(newVal)
 			}
 		}
 		start = end
-		end = len(results)
+		end = position
 		if start == end {
 			break
 		}
 	}
 
-	return result1, mapper.Sum()
+	result2 := result1 + sum(results[alreadySummed:end])
+	return result1, result2
 }
 
 type op uint8
@@ -131,7 +140,7 @@ func (b *button) press(arg uint32) uint32 {
 }
 
 func parse(input string) []button {
-	buttons := make([]button, 0)
+	buttons := make([]button, 0, 10)
 
 	for word := range strings.SplitSeq(input, " ") {
 		var btn button
