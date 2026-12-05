@@ -86,9 +86,10 @@ const (
 )
 
 type button struct {
-	op   op
-	num1 uint32
-	num2 uint32
+	op    op
+	num1  uint32
+	num2  uint32
+	table *replaceTable
 }
 
 func (b *button) pressMany(current *state, frontier []uint32) {
@@ -128,26 +129,11 @@ func (b *button) pressMany(current *state, frontier []uint32) {
 				((arg>>9)&0o7)*1000, position)
 		}
 	case opReplace:
+		table := b.table
 		for _, arg := range frontier {
-			if arg == 0 && b.num1 == 0 {
-				position = current.visit(b.num2, position)
-				continue
-			}
-
-			if arg%10 == b.num1 {
-				arg += b.num2 - b.num1
-			}
-			if arg >= 10 && uint(arg%100-10*b.num1) < 10 {
-				arg += 10 * (b.num2 - b.num1)
-			}
-			if arg >= 100 && uint(arg%1000-100*b.num1) < 100 {
-				arg += 100 * (b.num2 - b.num1)
-			}
-			if arg >= 1000 && uint(arg-1000*b.num1) < 1000 {
-				arg += 1000 * (b.num2 - b.num1)
-			}
-
-			position = current.visit(arg, position)
+			hi := arg / 100
+			lo := arg - hi*100
+			position = current.visit(table.head[hi]+table.tail[min(hi, 1)][lo], position)
 		}
 	}
 
@@ -184,7 +170,7 @@ func parse(input string) []button {
 			case word == "[bksp]":
 				btn = button{op: opBksp}
 			case word[2:4] == "->":
-				btn = button{op: opReplace, num1: uint32(word[1] - '0'), num2: uint32(word[4] - '0')}
+				btn = button{op: opReplace, table: newReplaceTable(uint32(word[1]-'0'), uint32(word[4]-'0'))}
 			}
 		}
 		if btn.op == opInvalid {
@@ -193,4 +179,35 @@ func parse(input string) []button {
 		buttons = append(buttons, btn)
 	}
 	return buttons
+}
+
+type replaceTable struct {
+	head [100]uint32
+	tail [2][100]uint32
+}
+
+func newReplaceTable(from, to uint32) *replaceTable {
+	rep := func(d uint32) uint32 {
+		if d == from {
+			return to
+		}
+		return d
+	}
+	full := func(x uint32) uint32 { return rep(x/10)*10 + rep(x%10) }
+	lead := func(x uint32) uint32 { // x without its leading zeros
+		if x < 10 {
+			return rep(x)
+		}
+		return full(x)
+	}
+
+	t := &replaceTable{}
+	for x := range uint32(100) {
+		t.tail[0][x] = lead(x) // used when arg < 100
+		t.tail[1][x] = full(x) // used when arg >= 100
+		if x != 0 {
+			t.head[x] = lead(x) * 100
+		}
+	}
+	return t
 }
