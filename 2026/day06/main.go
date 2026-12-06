@@ -23,61 +23,53 @@ func shared(input string) (int, string) {
 	positions, width := makeMap(input)
 	result1 := positions[(1+width)*(width/2)]
 
+	return result1, alignGrid(positions, width)
+}
+
+func alignGrid(positions []int, width int) string {
+	var pTarget, xPos1, yPos1, xPos2 int
+	if width < 16 { // example
+		pTarget = slices.Index(positions, 7)
+
+		xPos1 = 11
+		yPos1 = 20
+		xPos2 = 10
+		// yPos2 = 22
+	} else {
+		pTarget = slices.Index(positions, 2026)
+
+		xPos1 = 47
+		yPos1 = 30
+		xPos2 = 29
+		// yPos2 =  59
+	}
+	xt, yt := pTarget%width, pTarget/width
+
 	p1 := slices.Index(positions, 1)
 	x1, y1 := p1%width, p1/width
 	p2 := slices.Index(positions, 2)
 	x2, y2 := p2%width, p2/width
-	p3 := slices.Index(positions, 3)
-	x3, y3 := p3%width, p3/width
-	p4 := slices.Index(positions, 7)
-	x4, y4 := p4%width, p4/width
-	p5 := slices.Index(positions, 2026)
-	x5, y5 := p5%width, p5/width
 
-	dx := max(x1-x3, x3-x1)
-	if dx == 5 {
+	diffX := xPos1 - xPos2
+	dx := max(x1-x2, x2-x1)
+	if dx != diffX { // switch axes
 		x1, y1 = y1, x1
 		x2, y2 = y2, x2
-		x3, y3 = y3, x3
-		x4, y4 = y4, x4
-		x5, y5 = y5, x5
+		xt, yt = yt, xt
 	}
 
-	if x1 > x3 {
+	if x1 < x2 { // flip about y-axis
 		x1 = -x1
-		x2 = -x2
-		x3 = -x3
-		x4 = -x4
-		x5 = -x5
+		xt = -xt
 	}
-	if y1 > y3 {
+	if y1 > y2 { // flip about x-axis
 		y1 = -y1
-		y2 = -y2
-		y3 = -y3
-		y4 = -y4
-		y5 = -y5
+		yt = -yt
 	}
-	offsetX, offsetY := 47-x1, 30-y1
-	x1 += offsetX
-	y1 += offsetY
-	x2 += offsetX
-	y2 += offsetY
-	x3 += offsetX
-	y3 += offsetY
-	x4 += offsetX
-	y4 += offsetY
-	x5 += offsetX
-	y5 += offsetY
+	xt += xPos1 - x1
+	yt += yPos1 - y1
 
-	fmt.Println(dx)
-	fmt.Println(width)
-	fmt.Println(1, x1, y1)
-	fmt.Println(2, x2, y2)
-	fmt.Println(3, x3, y3)
-	fmt.Println(7, x4, y4)
-	fmt.Println("x", x5, y5)
-
-	return result1, fmt.Sprintf("%d,%d", x5, y5)
+	return fmt.Sprintf("%d,%d", xt, yt)
 }
 
 func makeMap(input string) ([]int, int) {
