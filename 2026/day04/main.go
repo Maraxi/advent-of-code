@@ -12,7 +12,7 @@ import (
 //go:embed input.txt
 var input string
 
-func Solve() (int, int) {
+func Solve() (any, any) {
 	return part1(input), part2(input)
 }
 

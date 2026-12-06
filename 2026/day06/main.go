@@ -15,7 +15,7 @@ func init() {
 	input = strings.TrimRight(input, "\n")
 }
 
-func Solve() (int, string) {
+func Solve() (any, any) {
 	return part1(input), part2(input)
 }
 

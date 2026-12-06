@@ -12,7 +12,7 @@ func init() {
 	input = strings.TrimRight(input, "\n")
 }
 
-func Solve() (int, int) {
+func Solve() (any, any) {
 	return part1(input), part2(input)
 }
 

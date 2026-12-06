@@ -13,7 +13,7 @@ func init() {
 	input = strings.TrimRight(input, "\n")
 }
 
-func Solve() (int, int) {
+func Solve() (any, any) {
 	return shared(input)
 }
 

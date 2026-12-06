@@ -6,22 +6,24 @@ import (
 	"aoc/2026/day03"
 	"aoc/2026/day04"
 	"aoc/2026/day05"
+	"aoc/2026/day06"
 	"fmt"
 	"time"
 )
 
 func main() {
-	solutions := [...]func() (int, int){
+	solutions := [...]func() (any, any){
 		day01.Solve,
 		day02.Solve,
 		day03.Solve,
 		day04.Solve,
 		day05.Solve,
+		day06.Solve,
 	}
 
 	type result struct {
 		day    int
-		s1, s2 int
+		s1, s2 any
 		time   time.Duration
 	}
 	results := [len(solutions)]result{}

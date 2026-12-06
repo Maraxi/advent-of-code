@@ -8,7 +8,7 @@ import (
 //go:embed input.txt
 var input string
 
-func Solve() (int, int) {
+func Solve() (any, any) {
 	return shared(input)
 }
 
