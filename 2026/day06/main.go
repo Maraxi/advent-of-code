@@ -116,7 +116,7 @@ func makeMap(input string) ([]uint16, int) {
 	}
 	width := int(math.Sqrt(float64(length)))
 
-	seen := make(Set)
+	seen := Set{}
 	positions := make([]uint16, length)
 
 	positions[0] = start
@@ -163,15 +163,14 @@ func makeMap(input string) ([]uint16, int) {
 	return positions, width
 }
 
-type Set map[uint16]struct{}
+type Set [2027]int8
 
 func (s *Set) Add(node uint16) {
-	(*s)[node] = struct{}{}
+	s[node] = 1
 }
 
 func (s *Set) Has(node uint16) bool {
-	_, ok := (*s)[node]
-	return ok
+	return s[node] == 1
 }
 
 func intersect(left, right []uint16, seen *Set) uint16 {
