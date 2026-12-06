@@ -5,15 +5,10 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"strings"
 )
 
 //go:embed input.txt
 var input string
-
-func init() {
-	input = strings.TrimRight(input, "\n")
-}
 
 func Solve() (any, any) {
 	return shared(input)
@@ -74,30 +69,33 @@ func alignGrid(positions []int, width int) string {
 
 func makeMap(input string) ([]int, int) {
 	connections := make(map[int][]int)
-	for line := range strings.Lines(input) {
-		left := 0
-		right := 0
-		seenMid := false
 
-		for i := range len(line) {
-			char := line[i]
-			switch {
-			case '0' <= char && char <= '9':
-				if seenMid {
-					right = 10*right + int(char-'0')
-				} else {
-					left = 10*left + int(char-'0')
-				}
-			case char == '-':
-				seenMid = true
-			case char == ',':
-				connections[left] = append(connections[left], right)
-				connections[right] = append(connections[right], left)
-				right = 0
+	var char byte
+	var left, right int
+	updateLeft := true
+	for i := 0; i < len(input); i++ {
+		char = input[i]
+		switch char {
+		case '-':
+			updateLeft = false
+		case ',':
+			connections[left] = append(connections[left], right)
+			connections[right] = append(connections[right], left)
+			right = 0
+		case '\n':
+			connections[left] = append(connections[left], right)
+			connections[right] = append(connections[right], left)
+			left = 0
+			right = 0
+			updateLeft = true
+		default:
+			val := int(char - '0')
+			if updateLeft {
+				left = 10*left + val
+			} else {
+				right = 10*right + val
 			}
 		}
-		connections[left] = append(connections[left], right)
-		connections[right] = append(connections[right], left)
 	}
 
 	width := int(math.Sqrt(float64(len(connections))))
@@ -121,7 +119,7 @@ func makeMap(input string) ([]int, int) {
 	positions[0] = node
 	seen.Add(node)
 
-	right := connections[node][0]
+	right = connections[node][0]
 	down := connections[node][1]
 	for i := 1; i < width; i++ {
 		positions[i] = right

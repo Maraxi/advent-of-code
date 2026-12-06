@@ -11,7 +11,8 @@ const example = `7-8
 5-7,6,2
 9-2,4
 3-1
-8-3`
+8-3
+`
 
 func Test_part1(t *testing.T) {
 	tests := []struct {
