@@ -120,7 +120,7 @@ func makeMap(input string) ([]uint16, int) {
 	positions := make([]uint16, length)
 
 	positions[0] = start
-	seen.Add(start)
+	seen.Set(start)
 
 	right = connections[start][0]
 	down := connections[start][1]
@@ -128,8 +128,8 @@ func makeMap(input string) ([]uint16, int) {
 		positions[i] = right
 		positions[i*width] = down
 
-		seen.Add(right)
-		seen.Add(down)
+		seen.Set(right)
+		seen.Set(down)
 
 		for _, val := range connections[right] {
 			if seen.Has(val) {
@@ -163,21 +163,21 @@ func makeMap(input string) ([]uint16, int) {
 	return positions, width
 }
 
-type Set [2027]int8
+type Set [2027]bool
 
-func (s *Set) Add(node uint16) {
-	s[node] = 1
+func (s *Set) Set(node uint16) {
+	s[node] = true
 }
 
 func (s *Set) Has(node uint16) bool {
-	return s[node] == 1
+	return s[node]
 }
 
 func intersect(left, right []uint16, seen *Set) uint16 {
 	for _, l := range left {
 		if slices.Index(right, l) != -1 {
 			if !seen.Has(l) {
-				seen.Add(l)
+				seen.Set(l)
 				return l
 			}
 		}
