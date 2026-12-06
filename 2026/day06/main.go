@@ -156,7 +156,8 @@ func makeMap(input string) ([]uint16, int) {
 
 			left := positions[pos-1]
 			above := positions[pos-width]
-			node := intersect(connections[left][:degrees[left]], connections[above][:degrees[above]], &seen)
+			ancestor := positions[pos-width-1]
+			node := intersect(connections[left][:degrees[left]], connections[above][:degrees[above]], ancestor)
 			positions[pos] = node
 		}
 	}
@@ -173,13 +174,13 @@ func (s *Set) Has(node uint16) bool {
 	return s[node]
 }
 
-func intersect(left, right []uint16, seen *Set) uint16 {
+func intersect(left, right []uint16, seen uint16) uint16 {
 	for _, l := range left {
+		if l == seen {
+			continue
+		}
 		if slices.Index(right, l) != -1 {
-			if !seen.Has(l) {
-				seen.Set(l)
-				return l
-			}
+			return l
 		}
 	}
 	return math.MaxUint16
