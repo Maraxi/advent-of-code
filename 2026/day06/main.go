@@ -68,7 +68,7 @@ func alignGrid(positions []int, width int) string {
 }
 
 func makeMap(input string) ([]int, int) {
-	connections := make(map[int][]int)
+	connections := [2027][]int{}
 
 	var char byte
 	var left, right int
@@ -98,29 +98,27 @@ func makeMap(input string) ([]int, int) {
 		}
 	}
 
-	width := int(math.Sqrt(float64(len(connections))))
-
-	corners := make([]int, 0, 4)
-	edges := make([]int, 0, 4*(width-2))
-
+	var start, length int
 	for i := range connections {
-		switch len(connections[i]) {
-		case 2:
-			corners = append(corners, i)
-		case 3:
-			edges = append(edges, i)
+		entry := connections[i]
+		if entry == nil {
+			continue
+		}
+		length++
+		if len(entry) == 2 {
+			start = i
 		}
 	}
+	width := int(math.Sqrt(float64(length)))
 
 	seen := make(Set)
-	positions := make([]int, len(connections))
+	positions := make([]int, length)
 
-	node := corners[0]
-	positions[0] = node
-	seen.Add(node)
+	positions[0] = start
+	seen.Add(start)
 
-	right = connections[node][0]
-	down := connections[node][1]
+	right = connections[start][0]
+	down := connections[start][1]
 	for i := 1; i < width; i++ {
 		positions[i] = right
 		positions[i*width] = down
@@ -132,7 +130,7 @@ func makeMap(input string) ([]int, int) {
 			if seen.Has(val) {
 				continue
 			}
-			if slices.Index(corners, val) != -1 || slices.Index(edges, val) != -1 {
+			if len(connections[val]) < 4 {
 				right = val
 				break
 			}
@@ -141,13 +139,13 @@ func makeMap(input string) ([]int, int) {
 			if seen.Has(val) {
 				continue
 			}
-			if slices.Index(corners, val) != -1 || slices.Index(edges, val) != -1 {
+			if len(connections[val]) < 4 {
 				down = val
 				break
 			}
 		}
 	}
-	for row := width; row < len(connections); row += width {
+	for row := width; row < length; row += width {
 		for col := 1; col < width; col++ {
 			pos := row + col
 			node := intersect(connections[positions[pos-1]], connections[positions[pos-width]], &seen)
