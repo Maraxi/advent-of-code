@@ -16,12 +16,12 @@ func Solve() (any, any) {
 
 func shared(input string) (int, string) {
 	positions, width := makeMap(input)
-	result1 := positions[(1+width)*(width/2)]
+	result1 := int(positions[(1+width)*(width/2)])
 
 	return result1, alignGrid(positions, width)
 }
 
-func alignGrid(positions []int, width int) string {
+func alignGrid(positions []uint16, width int) string {
 	var pTarget, xPos1, yPos1, xPos2 int
 	if width < 16 { // example
 		pTarget = slices.Index(positions, 7)
@@ -67,11 +67,12 @@ func alignGrid(positions []int, width int) string {
 	return fmt.Sprintf("%d,%d", xt, yt)
 }
 
-func makeMap(input string) ([]int, int) {
-	connections := [2027][]int{}
+func makeMap(input string) ([]uint16, int) {
+	connections := [2027][4]uint16{}
+	degrees := [2027]uint8{}
 
 	var char byte
-	var left, right int
+	var left, right uint16
 	updateLeft := true
 	for i := 0; i < len(input); i++ {
 		char = input[i]
@@ -79,17 +80,21 @@ func makeMap(input string) ([]int, int) {
 		case '-':
 			updateLeft = false
 		case ',':
-			connections[left] = append(connections[left], right)
-			connections[right] = append(connections[right], left)
+			connections[left][degrees[left]] = right
+			degrees[left]++
+			connections[right][degrees[right]] = left
+			degrees[right]++
 			right = 0
 		case '\n':
-			connections[left] = append(connections[left], right)
-			connections[right] = append(connections[right], left)
+			connections[left][degrees[left]] = right
+			degrees[left]++
+			connections[right][degrees[right]] = left
+			degrees[right]++
 			left = 0
 			right = 0
 			updateLeft = true
 		default:
-			val := int(char - '0')
+			val := uint16(char - '0')
 			if updateLeft {
 				left = 10*left + val
 			} else {
@@ -98,21 +103,21 @@ func makeMap(input string) ([]int, int) {
 		}
 	}
 
-	var start, length int
-	for i := range connections {
-		entry := connections[i]
-		if entry == nil {
-			continue
-		}
-		length++
-		if len(entry) == 2 {
-			start = i
+	var length int
+	var start uint16
+	for i, deg := range degrees {
+		if deg > 0 {
+			length++
+			if deg == 2 {
+				start = uint16(i)
+			}
+
 		}
 	}
 	width := int(math.Sqrt(float64(length)))
 
 	seen := make(Set)
-	positions := make([]int, length)
+	positions := make([]uint16, length)
 
 	positions[0] = start
 	seen.Add(start)
@@ -130,7 +135,7 @@ func makeMap(input string) ([]int, int) {
 			if seen.Has(val) {
 				continue
 			}
-			if len(connections[val]) < 4 {
+			if degrees[val] < 4 {
 				right = val
 				break
 			}
@@ -139,7 +144,7 @@ func makeMap(input string) ([]int, int) {
 			if seen.Has(val) {
 				continue
 			}
-			if len(connections[val]) < 4 {
+			if degrees[val] < 4 {
 				down = val
 				break
 			}
@@ -148,25 +153,28 @@ func makeMap(input string) ([]int, int) {
 	for row := width; row < length; row += width {
 		for col := 1; col < width; col++ {
 			pos := row + col
-			node := intersect(connections[positions[pos-1]], connections[positions[pos-width]], &seen)
-			positions[row+col] = node
+
+			left := positions[pos-1]
+			above := positions[pos-width]
+			node := intersect(connections[left][:degrees[left]], connections[above][:degrees[above]], &seen)
+			positions[pos] = node
 		}
 	}
 	return positions, width
 }
 
-type Set map[int]struct{}
+type Set map[uint16]struct{}
 
-func (s *Set) Add(node int) {
+func (s *Set) Add(node uint16) {
 	(*s)[node] = struct{}{}
 }
 
-func (s *Set) Has(node int) bool {
+func (s *Set) Has(node uint16) bool {
 	_, ok := (*s)[node]
 	return ok
 }
 
-func intersect(left, right []int, seen *Set) int {
+func intersect(left, right []uint16, seen *Set) uint16 {
 	for _, l := range left {
 		if slices.Index(right, l) != -1 {
 			if !seen.Has(l) {
@@ -175,5 +183,5 @@ func intersect(left, right []int, seen *Set) int {
 			}
 		}
 	}
-	return -1
+	return math.MaxUint16
 }
