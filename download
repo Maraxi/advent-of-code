@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 folder=$(git rev-parse --show-toplevel)
 cookie="${folder}/cookie"
