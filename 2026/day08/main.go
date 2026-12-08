@@ -56,13 +56,9 @@ func reduce(initialLen, i int) int {
 	for i >= initialLen {
 		position := i - initialLen
 
-		quad := 2*float64(position) + 0.25
-		n := int(math.Sqrt(quad) - 0.5)
+		n := int(math.Sqrt(2*float64(position)+0.25) - 0.5)
 
-		sum := n * (n + 1) / 2
-
-		i = position - sum
-		i = 2*n - i
+		i = (n * (n + 5) / 2) - position
 	}
 
 	return i
