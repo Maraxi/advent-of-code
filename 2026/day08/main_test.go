@@ -34,7 +34,7 @@ func Test_part2(t *testing.T) {
 		want  string
 	}{
 		{name: "example", input: example, want: "edebcaac"},
-		{name: "actual", input: input, want: ""},
+		{name: "actual", input: input, want: "stfwncjtqstfwjcq"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
