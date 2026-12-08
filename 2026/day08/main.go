@@ -2,7 +2,6 @@ package day08
 
 import (
 	_ "embed"
-	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -11,15 +10,11 @@ import (
 //go:embed input.txt
 var input string
 
-func init() {
-	input = strings.TrimRight(input, "\n")
-}
-
 func Solve() (any, any) {
-	return part1(input), part2(input)
+	return shared(input)
 }
 
-func part1(input string) string {
+func shared(input string) (string, string) {
 	var seed string
 	var start, length int
 
@@ -37,20 +32,24 @@ func part1(input string) string {
 		}
 	}
 
-	buffer := make([]byte, start+length)
-	copy(buffer, seed)
+	buffer := make([]byte, length)
+	seedLen := len(seed)
+	result := struct{ first, second string }{}
 
-	position := len(seed)
+	for i := range 2 {
+		start += i * 100000000000000
+		for i := range length {
+			buffer[i] = seed[reduce(seedLen, start+i)]
+		}
 
-	fmt.Println(string(buffer), position)
-	for i := 0; position < len(buffer); i++ {
-		for j := 2 * i; j >= i && position < len(buffer); j-- {
-			buffer[position] = buffer[j]
-			position++
+		if i == 0 {
+			result.first = string(buffer)
+		} else {
+			result.second = string(buffer)
 		}
 	}
 
-	return fmt.Sprint(string(buffer[start:]))
+	return result.first, result.second
 }
 
 func reduce(initialLen, i int) int {
@@ -67,33 +66,4 @@ func reduce(initialLen, i int) int {
 	}
 
 	return i
-}
-
-func part2(input string) string {
-	var seed string
-	var start, length int
-
-	for i, line := range strings.Split(input, "\n") {
-		parts := strings.Split(line, ": ")
-
-		switch i {
-		case 0:
-			seed = parts[1]
-		case 1:
-			start, _ = strconv.Atoi(parts[1])
-			start--
-		case 2:
-			length, _ = strconv.Atoi(parts[1])
-		}
-	}
-
-	start += 100000000000000
-
-	buffer := make([]byte, length)
-	seedLen := len(seed)
-	for i := range length {
-		buffer[i] = seed[reduce(seedLen, start+i)]
-	}
-
-	return fmt.Sprint(string(buffer))
 }
