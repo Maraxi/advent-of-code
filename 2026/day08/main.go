@@ -15,41 +15,26 @@ func Solve() (any, any) {
 }
 
 func shared(input string) (string, string) {
-	var seed string
-	var start, length int
+	seedLine, rest, _ := strings.Cut(input, "\n")
+	startLine, rest, _ := strings.Cut(rest, "\n")
+	lengthLine, _, _ := strings.Cut(rest, "\n")
 
-	for i, line := range strings.Split(input, "\n") {
-		parts := strings.Split(line, ": ")
+	seed := seedLine[len("Seed: "):]
+	start, _ := strconv.Atoi(startLine[len("Password start: "):])
+	length, _ := strconv.Atoi(lengthLine[len("Password length: "):])
+	start--
 
-		switch i {
-		case 0:
-			seed = parts[1]
-		case 1:
-			start, _ = strconv.Atoi(parts[1])
-			start--
-		case 2:
-			length, _ = strconv.Atoi(parts[1])
-		}
-	}
-
-	buffer := make([]byte, length)
+	buffer := make([]byte, 2*length)
 	seedLen := len(seed)
-	result := struct{ first, second string }{}
-
-	for i := range 2 {
-		start += i * 100000000000000
+	for part := range 2 {
+		start += part * 100000000000000
 		for i := range length {
-			buffer[i] = seed[reduce(seedLen, start+i)]
-		}
-
-		if i == 0 {
-			result.first = string(buffer)
-		} else {
-			result.second = string(buffer)
+			buffer[part*length+i] = seed[reduce(seedLen, start+i)]
 		}
 	}
 
-	return result.first, result.second
+	result := string(buffer)
+	return result[:length], result[length:]
 }
 
 func reduce(initialLen, i int) int {
