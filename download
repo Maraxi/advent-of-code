@@ -8,8 +8,8 @@ cookie="${folder}/cookie"
   exit 1
 }
 
-day=${1:-$(date +'%-d')}
 padded_day=${1:-$(date +'%d')}
+day=${padded_day#0}
 year=${2:-$(date +'%Y')}
 
 case $year in
